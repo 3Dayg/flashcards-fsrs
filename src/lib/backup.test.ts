@@ -8,6 +8,7 @@ import {
   parseBackupJson,
 } from './backup'
 import { newFsrsCard } from './fsrs'
+import { saveTutorKey } from './tutorKey'
 import type { Flashcard, ReviewEvent } from '../types'
 
 function multipleCard(): Flashcard {
@@ -86,6 +87,21 @@ describe('backup', () => {
       reviews: [{ ...review, difficulty: 'good' }],
     })
     expect(parsed.reviews[0]?.difficulty).toBe('medium')
+  })
+
+  it('leaves a saved tutor key out of the backup', () => {
+    saveTutorKey('secret-gemini-key')
+    const doc = buildBackup([card], [review])
+    const text = JSON.stringify(doc)
+    expect(text).not.toContain('secret-gemini-key')
+    expect(Object.keys(doc).sort()).toEqual([
+      'cards',
+      'exportedAt',
+      'format',
+      'reviews',
+      'version',
+    ])
+    localStorage.clear()
   })
 
   it('parses JSON text for a minimal valid fixture', () => {
