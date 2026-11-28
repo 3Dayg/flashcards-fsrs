@@ -1,5 +1,6 @@
 import type { Flashcard, ReviewEvent } from '../types'
 import { normalizeStoredCard } from './db'
+import { normalizeDifficulty } from './fsrs'
 
 export const BACKUP_FORMAT = 'flashcards-fsrs-backup' as const
 export const BACKUP_VERSION = 1 as const
@@ -23,9 +24,7 @@ function isReviewEvent(value: unknown): value is ReviewEvent {
     typeof value.cardId === 'string' &&
     typeof value.sessionId === 'string' &&
     (value.correctness === 'right' || value.correctness === 'wrong') &&
-    (value.difficulty === 'hard' ||
-      value.difficulty === 'good' ||
-      value.difficulty === 'easy') &&
+    normalizeDifficulty(value.difficulty) !== null &&
     typeof value.ratedAt === 'string'
   )
 }
@@ -89,7 +88,8 @@ export function parseBackup(raw: unknown): DeckBackup {
     if (!isReviewEvent(item)) {
       throw new Error(`Backup review at index ${index} is invalid.`)
     }
-    reviews.push(item)
+    const difficulty = normalizeDifficulty(item.difficulty)
+    reviews.push(difficulty ? { ...item, difficulty } : item)
   }
 
   return {

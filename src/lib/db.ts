@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 
 import type { CardType, Flashcard, ReviewEvent } from '../types'
-import { newFsrsCard } from './fsrs'
+import { newFsrsCard, normalizeDifficulty } from './fsrs'
 import { createId } from './id'
 
 type FlashcardInputBase = {
@@ -256,16 +256,25 @@ export async function saveReview(event: ReviewEvent): Promise<ReviewEvent> {
   return event
 }
 
+function normalizeReview(event: ReviewEvent): ReviewEvent {
+  const difficulty = normalizeDifficulty(event.difficulty) ?? event.difficulty
+  return difficulty === event.difficulty ? event : { ...event, difficulty }
+}
+
 export async function listReviews(): Promise<ReviewEvent[]> {
   const reviews = await db.reviews.toArray()
-  return reviews.sort((a, b) => b.ratedAt.localeCompare(a.ratedAt))
+  return reviews
+    .map(normalizeReview)
+    .sort((a, b) => b.ratedAt.localeCompare(a.ratedAt))
 }
 
 export async function listReviewsForSession(
   sessionId: string,
 ): Promise<ReviewEvent[]> {
   const reviews = await db.reviews.where('sessionId').equals(sessionId).toArray()
-  return reviews.sort((a, b) => a.ratedAt.localeCompare(b.ratedAt))
+  return reviews
+    .map(normalizeReview)
+    .sort((a, b) => a.ratedAt.localeCompare(b.ratedAt))
 }
 
 export { db }

@@ -64,7 +64,7 @@ const DEMO_CARDS: FlashcardInput[] = [
   {
     type: 'open',
     question: 'Name the three difficulty ratings you choose after answering.',
-    answer: 'Hard, good, and easy',
+    answer: 'Easy, medium, and hard',
     tags: ['fsrs', 'study'],
   },
 ]

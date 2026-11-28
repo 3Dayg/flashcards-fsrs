@@ -459,9 +459,51 @@ p {
   flex: 1 1 8rem;
 }
 
-.button-hint {
-  opacity: 0.75;
-  font-weight: 500;
+.difficulty-rating {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.difficulty-button {
+  min-height: 3.75rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.difficulty-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.difficulty-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.difficulty-easy {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  border-color: rgba(15, 107, 92, 0.28);
+}
+
+.difficulty-medium {
+  background: #f4efe2;
+  color: #7a5a12;
+  border-color: rgba(122, 90, 18, 0.28);
+}
+
+.difficulty-hard {
+  background: #f7e4e4;
+  color: var(--danger);
+  border-color: rgba(155, 44, 44, 0.22);
 }
 
 .button {
