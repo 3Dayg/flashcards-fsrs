@@ -36,6 +36,32 @@ describe('CardForm', () => {
     expect(screen.queryByRole('group', { name: 'Correct answer' })).not.toBeInTheDocument()
   })
 
+  it('submits every marked correct option', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    render(<CardForm onSubmit={onSubmit} />)
+
+    await user.click(screen.getByRole('radio', { name: 'Multiple choice' }))
+    await user.type(screen.getByLabelText('Question'), 'Which apply?')
+    await user.type(
+      screen.getByLabelText('Answer (shown after you choose)'),
+      'Alpha and Beta',
+    )
+    await user.type(screen.getByPlaceholderText('Option 1'), 'Alpha')
+    await user.type(screen.getByPlaceholderText('Option 2'), 'Beta')
+    await user.type(screen.getByPlaceholderText('Option 3'), 'Gamma')
+    await user.click(screen.getByLabelText('Mark option 2 as correct'))
+    await user.click(screen.getByRole('button', { name: 'Save card' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'multiple',
+        options: ['Alpha', 'Beta', 'Gamma'],
+        correctIndexes: [0, 1],
+      }),
+    )
+  })
+
   it('hides type-specific editors for open questions', async () => {
     const user = userEvent.setup()
     render(<CardForm onSubmit={vi.fn()} />)

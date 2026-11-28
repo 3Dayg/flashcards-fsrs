@@ -23,9 +23,9 @@ type FlashcardBase = {
 
 export type MultipleChoiceCard = FlashcardBase & {
   type: 'multiple'
-  /** Typically four choices; exactly one matches `correctOptionId`. */
+  /** Typically four choices; one or more match `correctOptionIds`. */
   options: ChoiceOption[]
-  correctOptionId: string
+  correctOptionIds: string[]
 }
 
 export type TrueFalseCard = FlashcardBase & {

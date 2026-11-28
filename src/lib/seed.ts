@@ -12,7 +12,7 @@ const DEMO_CARDS: FlashcardInput[] = [
       'Fixed Sequence Review Standard',
       'Forgetting Slope Regression Score',
     ],
-    correctIndex: 1,
+    correctIndexes: [1],
     tags: ['fsrs', 'basics'],
   },
   {
@@ -25,7 +25,7 @@ const DEMO_CARDS: FlashcardInput[] = [
       'In IndexedDB in your browser on this device',
       'In GitHub Issues',
     ],
-    correctIndex: 2,
+    correctIndexes: [2],
     tags: ['app', 'basics'],
   },
   {
@@ -38,7 +38,7 @@ const DEMO_CARDS: FlashcardInput[] = [
       'Delete the card',
       'Good, if the topic feels familiar',
     ],
-    correctIndex: 1,
+    correctIndexes: [1],
     tags: ['fsrs', 'study'],
   },
   {
@@ -51,7 +51,7 @@ const DEMO_CARDS: FlashcardInput[] = [
       'You can filter or draw due cards by one or more tags',
       'Tags replace the question text',
     ],
-    correctIndex: 2,
+    correctIndexes: [2],
     tags: ['tags', 'study'],
   },
   {

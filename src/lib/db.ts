@@ -13,7 +13,7 @@ type FlashcardInputBase = {
 export type MultipleChoiceInput = FlashcardInputBase & {
   type: 'multiple'
   options: string[]
-  correctIndex: number
+  correctIndexes: number[]
 }
 
 export type TrueFalseInput = FlashcardInputBase & {
@@ -120,18 +120,28 @@ function toFlashcard(input: FlashcardInput, existing?: Flashcard): Flashcard {
   if (options.length < 2) {
     throw new Error('A flashcard needs at least two options.')
   }
-  if (input.correctIndex < 0 || input.correctIndex >= options.length) {
-    throw new Error('Correct option index is out of range.')
-  }
   if (options.some((option) => !option.text)) {
     throw new Error('Every option needs text.')
+  }
+
+  const correctIndexes = [...new Set(input.correctIndexes)]
+  if (correctIndexes.length === 0) {
+    throw new Error('Mark at least one correct option.')
+  }
+  if (
+    correctIndexes.some(
+      (index) =>
+        !Number.isInteger(index) || index < 0 || index >= options.length,
+    )
+  ) {
+    throw new Error('Correct option index is out of range.')
   }
 
   return {
     ...base,
     type: 'multiple',
     options,
-    correctOptionId: options[input.correctIndex].id,
+    correctOptionIds: correctIndexes.map((index) => options[index].id),
   }
 }
 
@@ -176,7 +186,8 @@ export function normalizeStoredCard(raw: Flashcard): Flashcard {
 
   const multiple = raw as Flashcard & {
     options?: { id: string; text: string }[]
-    correctOptionId?: string
+    correctOptionIds?: unknown
+    correctOptionId?: unknown
   }
   return {
     id: multiple.id,
@@ -184,12 +195,28 @@ export function normalizeStoredCard(raw: Flashcard): Flashcard {
     question: multiple.question,
     answer: multiple.answer,
     options: multiple.options ?? [],
-    correctOptionId: multiple.correctOptionId ?? '',
+    correctOptionIds: correctIdsFromStored(multiple),
     tags: multiple.tags,
     createdAt: multiple.createdAt,
     updatedAt: multiple.updatedAt,
     fsrs: multiple.fsrs,
   }
+}
+
+function correctIdsFromStored(raw: {
+  correctOptionIds?: unknown
+  correctOptionId?: unknown
+}): string[] {
+  if (Array.isArray(raw.correctOptionIds)) {
+    const ids = raw.correctOptionIds.filter(
+      (id): id is string => typeof id === 'string' && id.length > 0,
+    )
+    if (ids.length > 0) return [...new Set(ids)]
+  }
+  if (typeof raw.correctOptionId === 'string' && raw.correctOptionId) {
+    return [raw.correctOptionId]
+  }
+  return []
 }
 
 export async function getCard(id: string): Promise<Flashcard | undefined> {

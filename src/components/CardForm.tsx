@@ -35,12 +35,12 @@ export function CardForm({
   const [question, setQuestion] = useState(initial?.question ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
   const [options, setOptions] = useState<string[]>(initialOptions)
-  const [correctIndex, setCorrectIndex] = useState(() => {
-    if (!initial || initial.type !== 'multiple') return 0
-    const index = initial.options.findIndex(
-      (option) => option.id === initial.correctOptionId,
+  const [correctIndexes, setCorrectIndexes] = useState<number[]>(() => {
+    if (!initial || initial.type !== 'multiple') return [0]
+    const indexes = initial.options.flatMap((option, index) =>
+      initial.correctOptionIds.includes(option.id) ? [index] : [],
     )
-    return index >= 0 ? index : 0
+    return indexes.length > 0 ? indexes : [0]
   })
   const [correctBoolean, setCorrectBoolean] = useState(() =>
     initial?.type === 'trueFalse' ? initial.correctBoolean : true,
@@ -81,13 +81,13 @@ export function CardForm({
       }
 
       const filled = options.map((text) => text.trim()).filter(Boolean)
-      // Preserve correct choice after removing blank trailing options.
+      // Preserve correct choices after removing blank trailing options.
       const trimmedOptions = options.map((text) => text.trim())
       const compact: string[] = []
-      let nextCorrect = 0
+      const nextCorrect: number[] = []
       trimmedOptions.forEach((text, index) => {
         if (!text) return
-        if (index === correctIndex) nextCorrect = compact.length
+        if (correctIndexes.includes(index)) nextCorrect.push(compact.length)
         compact.push(text)
       })
 
@@ -96,7 +96,7 @@ export function CardForm({
         question,
         answer,
         options: compact.length >= 2 ? compact : filled,
-        correctIndex: nextCorrect,
+        correctIndexes: nextCorrect,
         tags,
       })
     } catch (err) {
@@ -108,6 +108,14 @@ export function CardForm({
 
   function updateOption(index: number, value: string) {
     setOptions((prev) => prev.map((item, i) => (i === index ? value : item)))
+  }
+
+  function toggleCorrect(index: number) {
+    setCorrectIndexes((prev) =>
+      prev.includes(index)
+        ? prev.filter((item) => item !== index)
+        : [...prev, index],
+    )
   }
 
   const answerLabel =
@@ -165,16 +173,15 @@ export function CardForm({
         <fieldset className="field">
           <legend>Multiple-choice options</legend>
           <p className="muted small">
-            Enter up to four options and mark the correct one.
+            Enter up to four options and mark every correct one.
           </p>
           <div className="option-editor">
             {options.map((option, index) => (
               <label key={index} className="option-row">
                 <input
-                  type="radio"
-                  name="correct-option"
-                  checked={correctIndex === index}
-                  onChange={() => setCorrectIndex(index)}
+                  type="checkbox"
+                  checked={correctIndexes.includes(index)}
+                  onChange={() => toggleCorrect(index)}
                   aria-label={`Mark option ${index + 1} as correct`}
                 />
                 <input
