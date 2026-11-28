@@ -39,7 +39,7 @@ describe('backup', () => {
     cardId: card.id,
     sessionId: 'session_test',
     correctness: 'right',
-    difficulty: 'good',
+    difficulty: 'medium',
     ratedAt: '2026-03-01T12:00:00.000Z',
   }
 
@@ -62,6 +62,14 @@ describe('backup', () => {
       correctOptionId: 'opt_b',
     })
     expect(parsed.reviews).toEqual([review])
+  })
+
+  it('maps a legacy good rating to medium', () => {
+    const parsed = parseBackup({
+      ...buildBackup([card], []),
+      reviews: [{ ...review, difficulty: 'good' }],
+    })
+    expect(parsed.reviews[0]?.difficulty).toBe('medium')
   })
 
   it('parses JSON text for a minimal valid fixture', () => {

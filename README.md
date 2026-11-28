@@ -98,7 +98,7 @@ rated and counted; unfinished cards are skipped with no penalty.
 
 1. Answer the prompt (pick an option, choose true/false, or reveal an open
    answer and mark whether your recall was right).
-2. Rate difficulty: **hard**, **good**, or **easy**.
+2. Rate difficulty: **easy**, **medium**, or **hard**.
 
 Those two signals map into a single FSRS grade:
 
@@ -106,7 +106,7 @@ Those two signals map into a single FSRS grade:
 | ----------- | ---------- | ---------- |
 | Wrong       | any        | Again      |
 | Right       | hard       | Hard       |
-| Right       | good       | Good       |
+| Right       | medium     | Good       |
 | Right       | easy       | Easy       |
 
 `ts-fsrs` then updates stability, difficulty, and the next `due` timestamp so

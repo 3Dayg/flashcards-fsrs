@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 
-import { GRADE_LABELS, formatDue, ratingToGrade } from '../lib/fsrs'
+import { formatDue } from '../lib/fsrs'
 import { formatAccuracy } from '../lib/progress'
-import type {
-  Correctness,
-  Difficulty,
-  Flashcard,
-  PracticeSession,
-  SessionSummary,
-  StudyRating,
+import {
+  DIFFICULTIES,
+  DIFFICULTY_LABELS,
+  type Correctness,
+  type Difficulty,
+  type Flashcard,
+  type PracticeSession,
+  type SessionSummary,
+  type StudyRating,
 } from '../types'
 
 type StudySessionProps = {
@@ -27,6 +29,30 @@ type Phase = 'prompt' | 'grade' | 'summary'
 type CompletedReview = {
   cardId: string
   correctness: Correctness
+}
+
+function DifficultyChoices({
+  busy,
+  onSelect,
+}: {
+  busy: boolean
+  onSelect: (difficulty: Difficulty) => void
+}) {
+  return (
+    <div className="difficulty-rating" role="group" aria-label="Difficulty">
+      {DIFFICULTIES.map((difficulty) => (
+        <button
+          key={difficulty}
+          type="button"
+          className={`difficulty-button difficulty-${difficulty}`}
+          disabled={busy}
+          onClick={() => onSelect(difficulty)}
+        >
+          {DIFFICULTY_LABELS[difficulty]}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export function StudySession({
@@ -144,11 +170,6 @@ export function StudySession({
   function markOpenCorrectness(value: Correctness) {
     if (!card || card.type !== 'open' || phase !== 'grade') return
     setCorrectness(value)
-  }
-
-  function previewGrade(difficulty: Difficulty) {
-    if (!correctness) return ''
-    return GRADE_LABELS[ratingToGrade({ correctness, difficulty })]
   }
 
   function promptHint(current: Flashcard) {
@@ -375,33 +396,11 @@ export function StudySession({
                           Marked as{' '}
                           {correctness === 'right' ? 'right' : 'wrong'}.
                         </p>
-                        <p className="muted small">
-                          Now rate difficulty — FSRS uses that (wrong answers
-                          always schedule as Again).
-                        </p>
-                        <div className="grade-actions">
-                          {(['hard', 'good', 'easy'] as Difficulty[]).map(
-                            (difficulty) => (
-                              <button
-                                key={difficulty}
-                                type="button"
-                                className={
-                                  correctness === 'wrong'
-                                    ? 'button danger'
-                                    : 'button primary'
-                                }
-                                disabled={busy}
-                                onClick={() => submitRating(difficulty)}
-                              >
-                                {correctness === 'right' ? 'Right' : 'Wrong'} ·{' '}
-                                {difficulty}{' '}
-                                <span className="button-hint">
-                                  ({previewGrade(difficulty)})
-                                </span>
-                              </button>
-                            ),
-                          )}
-                        </div>
+                        <p className="muted small">How difficult was this?</p>
+                        <DifficultyChoices
+                          busy={busy}
+                          onSelect={(difficulty) => submitRating(difficulty)}
+                        />
                       </>
                     )}
                   </>
@@ -413,37 +412,11 @@ export function StudySession({
                     <p className="answer-reveal">
                       <strong>Answer:</strong> {card.answer}
                     </p>
-                    <p className="muted small">
-                      You marked this{' '}
-                      <strong>
-                        {correctness === 'right' ? 'right' : 'wrong'}
-                      </strong>
-                      . Now rate difficulty — FSRS uses that (wrong answers
-                      always schedule as Again).
-                    </p>
-                    <div className="grade-actions">
-                      {(['hard', 'good', 'easy'] as Difficulty[]).map(
-                        (difficulty) => (
-                          <button
-                            key={difficulty}
-                            type="button"
-                            className={
-                              correctness === 'wrong'
-                                ? 'button danger'
-                                : 'button primary'
-                            }
-                            disabled={busy}
-                            onClick={() => submitRating(difficulty)}
-                          >
-                            {correctness === 'right' ? 'Right' : 'Wrong'} ·{' '}
-                            {difficulty}{' '}
-                            <span className="button-hint">
-                              ({previewGrade(difficulty)})
-                            </span>
-                          </button>
-                        ),
-                      )}
-                    </div>
+                    <p className="muted small">How difficult was this?</p>
+                    <DifficultyChoices
+                      busy={busy}
+                      onSelect={(difficulty) => submitRating(difficulty)}
+                    />
                   </>
                 )}
               </div>

@@ -6,7 +6,7 @@ import {
   type Grade,
 } from 'ts-fsrs'
 
-import type { StoredFsrsCard, StudyRating } from '../types'
+import type { Difficulty, StoredFsrsCard, StudyRating } from '../types'
 
 const scheduler = fsrs({
   enable_fuzz: false,
@@ -21,11 +21,18 @@ export function ratingToGrade(rating: StudyRating): Grade {
   switch (rating.difficulty) {
     case 'hard':
       return Rating.Hard
+    case 'medium':
+      return Rating.Good
     case 'easy':
       return Rating.Easy
-    default:
-      return Rating.Good
   }
+}
+
+/** Accept current ratings and the older "good" label. */
+export function normalizeDifficulty(value: unknown): Difficulty | null {
+  if (value === 'good') return 'medium'
+  if (value === 'easy' || value === 'medium' || value === 'hard') return value
+  return null
 }
 
 export function newFsrsCard(now = new Date()): StoredFsrsCard {
@@ -89,11 +96,4 @@ export function formatDue(stored: StoredFsrsCard, now = new Date()): string {
   if (hours < 48) return `in ${hours}h`
   const days = Math.round(hours / 24)
   return `in ${days}d`
-}
-
-export const GRADE_LABELS: Record<Grade, string> = {
-  [Rating.Again]: 'Again',
-  [Rating.Hard]: 'Hard',
-  [Rating.Good]: 'Good',
-  [Rating.Easy]: 'Easy',
 }
