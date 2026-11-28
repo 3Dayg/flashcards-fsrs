@@ -98,7 +98,7 @@ p {
   grid-template-rows: auto minmax(0, 1fr) auto;
   align-content: start;
   justify-content: stretch;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: none;
 }
 
@@ -163,8 +163,11 @@ p {
 
 .main {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: none;
   animation: rise 0.7s ease both;
   animation-delay: 0.05s;
 }
@@ -182,9 +185,8 @@ p {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
-  flex: 1;
+  flex: 1 0 auto;
   align-content: start;
-  min-height: 0;
 }
 
 .progress-strip {
@@ -242,7 +244,7 @@ p {
 }
 
 .study-home .study-dashboard {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .study-dashboard {
@@ -364,9 +366,8 @@ p {
 
 .study-layout-session .session-stage,
 .session-summary {
-  flex: 1;
-  align-content: center;
-  min-height: 0;
+  flex: 1 0 auto;
+  align-content: safe center;
 }
 
 .study-layout-session {
