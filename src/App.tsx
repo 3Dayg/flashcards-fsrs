@@ -19,6 +19,7 @@ export default function App() {
     reviews,
     tags,
     selectedTags,
+    practicePool,
     studyPool,
     progress,
     loading,
@@ -118,6 +119,7 @@ export default function App() {
         {!loading && view === 'study' && !session ? (
           <StudyDashboard
             dueCount={studyPool.length}
+            availableCount={practicePool.length}
             tags={tags}
             selectedTags={selectedTags}
             dueByTag={dueByTag}

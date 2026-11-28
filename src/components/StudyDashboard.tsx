@@ -11,6 +11,7 @@ import { TagFilter } from './TagFilter'
 
 type StudyDashboardProps = {
   dueCount: number
+  availableCount: number
   tags: string[]
   selectedTags: string[]
   dueByTag: Record<string, number>
@@ -20,8 +21,27 @@ type StudyDashboardProps = {
   onStart: (preset: SessionPreset) => void
 }
 
+function sessionHint(
+  dueCount: number,
+  availableCount: number,
+  filtered: boolean,
+): string {
+  const scope = filtered ? ' for selected tags' : ''
+  if (availableCount === 0) {
+    return filtered ? 'No cards for selected tags' : 'No cards yet'
+  }
+  if (dueCount === 0) {
+    return `0 due${scope}. This session draws random cards.`
+  }
+  if (dueCount < availableCount) {
+    return `${dueCount} due${scope}. Extra cards are drawn at random.`
+  }
+  return `${dueCount} due${scope}`
+}
+
 export function StudyDashboard({
   dueCount,
+  availableCount,
   tags,
   selectedTags,
   dueByTag,
@@ -30,12 +50,8 @@ export function StudyDashboard({
   onClearTags,
   onStart,
 }: StudyDashboardProps) {
-  const canStart = dueCount > 0
-  const dueHint = canStart
-    ? `${dueCount} due${selectedTags.length > 0 ? ' for selected tags' : ''}`
-    : selectedTags.length > 0
-      ? 'No cards due for selected tags'
-      : 'No cards due right now'
+  const canStart = availableCount > 0
+  const dueHint = sessionHint(dueCount, availableCount, selectedTags.length > 0)
 
   return (
     <section className="study-layout study-dashboard">
@@ -70,13 +86,15 @@ export function StudyDashboard({
             </div>
             <div className="preset-actions" role="group" aria-label="Session size">
               {SESSION_PRESETS.map((preset) => {
-                const size = Math.min(preset, dueCount)
+                const size = Math.min(preset, availableCount)
                 const disabled = !canStart
                 const label = disabled
-                  ? `Start ${preset}-card session, none due`
+                  ? `Start ${preset}-card session, no cards available`
                   : size < preset
                     ? `Start ${preset}-card session, ${size} available`
-                    : `Start ${preset}-card session`
+                    : dueCount === 0
+                      ? `Start ${preset}-card session from random cards`
+                      : `Start ${preset}-card session`
                 return (
                   <button
                     key={preset}
