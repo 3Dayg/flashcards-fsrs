@@ -23,7 +23,7 @@ function multipleCard(): Flashcard {
       { id: 'opt_c', text: 'Fixed Sequence Review Standard' },
       { id: 'opt_d', text: 'Forgetting Slope Regression Score' },
     ],
-    correctOptionId: 'opt_b',
+    correctOptionIds: ['opt_b'],
     tags: ['fsrs', 'basics'],
     createdAt: now,
     updatedAt: now,
@@ -59,9 +59,25 @@ describe('backup', () => {
       type: 'multiple',
       question: card.question,
       answer: card.answer,
-      correctOptionId: 'opt_b',
+      correctOptionIds: ['opt_b'],
     })
     expect(parsed.reviews).toEqual([review])
+  })
+
+  it('maps a legacy correct option id to a one-item list', () => {
+    const legacy: Record<string, unknown> = { ...card, correctOptionId: 'opt_b' }
+    delete legacy.correctOptionIds
+    const parsed = parseBackup({
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: '2026-03-09T10:00:00.000Z',
+      cards: [legacy],
+      reviews: [],
+    })
+    expect(parsed.cards[0]).toMatchObject({
+      correctOptionIds: ['opt_b'],
+    })
+    expect(parsed.cards[0]).not.toHaveProperty('correctOptionId')
   })
 
   it('maps a legacy good rating to medium', () => {

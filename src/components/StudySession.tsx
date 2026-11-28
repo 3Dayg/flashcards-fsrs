@@ -62,7 +62,7 @@ export function StudySession({
   onFinish,
 }: StudySessionProps) {
   const [index, setIndex] = useState(0)
-  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
+  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([])
   const [selectedBoolean, setSelectedBoolean] = useState<boolean | null>(null)
   const [phase, setPhase] = useState<Phase>('prompt')
   const [correctness, setCorrectness] = useState<Correctness | null>(null)
@@ -87,7 +87,7 @@ export function StudySession({
   )
 
   function resetPrompt(nextPhase: Phase = 'prompt') {
-    setSelectedOptionId(null)
+    setSelectedOptionIds([])
     setSelectedBoolean(null)
     setCorrectness(null)
     setPhase(nextPhase)
@@ -148,8 +148,28 @@ export function StudySession({
 
   function chooseOption(optionId: string) {
     if (!card || card.type !== 'multiple' || phase !== 'prompt') return
-    setSelectedOptionId(optionId)
-    const wasRight = optionId === card.correctOptionId
+    if (card.correctOptionIds.length > 1) {
+      setSelectedOptionIds((prev) =>
+        prev.includes(optionId)
+          ? prev.filter((id) => id !== optionId)
+          : [...prev, optionId],
+      )
+      return
+    }
+    setSelectedOptionIds([optionId])
+    const wasRight =
+      card.correctOptionIds.length === 1 && optionId === card.correctOptionIds[0]
+    setCorrectness(wasRight ? 'right' : 'wrong')
+    setPhase('grade')
+  }
+
+  function checkMultipleAnswer() {
+    if (!card || card.type !== 'multiple' || phase !== 'prompt') return
+    if (card.correctOptionIds.length <= 1 || selectedOptionIds.length === 0) return
+    const selected = new Set(selectedOptionIds)
+    const wasRight =
+      selected.size === card.correctOptionIds.length &&
+      card.correctOptionIds.every((id) => selected.has(id))
     setCorrectness(wasRight ? 'right' : 'wrong')
     setPhase('grade')
   }
@@ -178,6 +198,9 @@ export function StudySession({
     }
     if (current.type === 'trueFalse') {
       return 'Choose true or false to reveal the answer.'
+    }
+    if (current.correctOptionIds.length > 1) {
+      return 'Select every correct option, then check your answer.'
     }
     return 'Pick an option to reveal the answer.'
   }
@@ -292,30 +315,46 @@ export function StudySession({
             </div>
 
             {card.type === 'multiple' ? (
-              <div className="choices" role="group" aria-label="Answer choices">
-                {card.options.map((option) => {
-                  const selected = selectedOptionId === option.id
-                  const showResult = phase === 'grade'
-                  const isCorrect = option.id === card.correctOptionId
-                  let className = 'choice'
-                  if (showResult && isCorrect) className += ' choice-correct'
-                  if (showResult && selected && !isCorrect) {
-                    className += ' choice-wrong'
-                  }
-                  if (selected) className += ' choice-selected'
-                  return (
+              <>
+                <div className="choices" role="group" aria-label="Answer choices">
+                  {card.options.map((option) => {
+                    const multiSelect = card.correctOptionIds.length > 1
+                    const selected = selectedOptionIds.includes(option.id)
+                    const showResult = phase === 'grade'
+                    const isCorrect = card.correctOptionIds.includes(option.id)
+                    let className = 'choice'
+                    if (showResult && isCorrect) className += ' choice-correct'
+                    if (showResult && selected && !isCorrect) {
+                      className += ' choice-wrong'
+                    }
+                    if (selected) className += ' choice-selected'
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={className}
+                        aria-pressed={multiSelect ? selected : undefined}
+                        disabled={phase !== 'prompt'}
+                        onClick={() => chooseOption(option.id)}
+                      >
+                        {option.text}
+                      </button>
+                    )
+                  })}
+                </div>
+                {card.correctOptionIds.length > 1 && phase === 'prompt' ? (
+                  <div className="open-prompt">
                     <button
-                      key={option.id}
                       type="button"
-                      className={className}
-                      disabled={phase !== 'prompt'}
-                      onClick={() => chooseOption(option.id)}
+                      className="button primary"
+                      disabled={selectedOptionIds.length === 0}
+                      onClick={checkMultipleAnswer}
                     >
-                      {option.text}
+                      Check answer
                     </button>
-                  )
-                })}
-              </div>
+                  </div>
+                ) : null}
+              </>
             ) : null}
 
             {card.type === 'trueFalse' ? (

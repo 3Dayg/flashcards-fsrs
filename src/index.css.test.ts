@@ -26,7 +26,7 @@ function mountTypeOptionFixture() {
         <legend>Multiple-choice options</legend>
         <div class="option-editor">
           <label class="option-row">
-            <input type="radio" name="correct-option" checked aria-label="Mark option 1 as correct" />
+            <input type="checkbox" checked aria-label="Mark option 1 as correct" />
             <input type="text" value="Option 1" />
           </label>
         </div>
@@ -68,9 +68,9 @@ describe('card type picker styles', () => {
     expect(document.body.textContent).toContain('Multiple choice')
   })
 
-  it('keeps option-row radios compact beside text inputs', () => {
+  it('keeps option-row checkboxes compact beside text inputs', () => {
     const radio = document.querySelector<HTMLInputElement>(
-      '.option-row input[type="radio"]',
+      '.option-row input[type="checkbox"]',
     )
     const text = document.querySelector<HTMLInputElement>(
       '.option-row input[type="text"]',
