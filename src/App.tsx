@@ -5,7 +5,11 @@ import { CardList } from './components/CardList'
 import { DeckTransfer } from './components/DeckTransfer'
 import { StudyDashboard } from './components/StudyDashboard'
 import { StudySession } from './components/StudySession'
+import { TutorChat } from './components/TutorChat'
+import { TutorKeySettings } from './components/TutorKeySettings'
 import { useFlashcards } from './hooks/useFlashcards'
+import type { TutorTurn } from './lib/tutor'
+import { hasTutorKey } from './lib/tutorKey'
 import type {
   AppView,
   Flashcard,
@@ -37,6 +41,11 @@ export default function App() {
   const [view, setView] = useState<AppView>('study')
   const [editing, setEditing] = useState<Flashcard | null>(null)
   const [session, setSession] = useState<PracticeSession | null>(null)
+  const [tutorOpen, setTutorOpen] = useState(false)
+  const [tutorCard, setTutorCard] = useState<Flashcard | null>(null)
+  const [tutorMessages, setTutorMessages] = useState<TutorTurn[]>([])
+  const [keySettingsOpen, setKeySettingsOpen] = useState(false)
+  const [tutorKeySaved, setTutorKeySaved] = useState(() => hasTutorKey())
 
   const cardsById = useMemo(() => {
     const map = new Map<string, Flashcard>()
@@ -109,6 +118,17 @@ export default function App() {
           >
             New card
           </button>
+          <button
+            type="button"
+            className={tutorOpen ? 'nav-link active' : 'nav-link'}
+            aria-pressed={tutorOpen}
+            onClick={() => {
+              setTutorCard(null)
+              setTutorOpen(true)
+            }}
+          >
+            Tutor
+          </button>
         </nav>
       </header>
 
@@ -136,6 +156,10 @@ export default function App() {
             session={session}
             cardsById={cardsById}
             onReview={reviewCard}
+            onAskAboutCard={(card) => {
+              setTutorCard(card)
+              setTutorOpen(true)
+            }}
             onFinish={() => setSession(null)}
           />
         ) : null}
@@ -211,9 +235,35 @@ export default function App() {
       </main>
 
       <footer className="footer muted small">
-        Cards stay in IndexedDB on this device. Deployable as a static GitHub
-        Pages site.
+        <p>
+          Cards stay in IndexedDB on this device. Deployable as a static GitHub
+          Pages site.
+        </p>
+        <button
+          type="button"
+          className="button ghost compact"
+          onClick={() => setKeySettingsOpen(true)}
+        >
+          Tutor key
+        </button>
       </footer>
+
+      {tutorOpen ? (
+        <TutorChat
+          card={tutorCard}
+          hasKey={tutorKeySaved}
+          messages={tutorMessages}
+          onMessages={setTutorMessages}
+          onClose={() => setTutorOpen(false)}
+          onOpenKeySettings={() => setKeySettingsOpen(true)}
+        />
+      ) : null}
+      {keySettingsOpen ? (
+        <TutorKeySettings
+          onClose={() => setKeySettingsOpen(false)}
+          onChange={() => setTutorKeySaved(hasTutorKey())}
+        />
+      ) : null}
     </div>
   )
 }

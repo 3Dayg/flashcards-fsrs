@@ -21,6 +21,7 @@ type StudySessionProps = {
     rating: StudyRating,
     sessionId: string,
   ) => Promise<void>
+  onAskAboutCard: (card: Flashcard) => void
   onFinish: (summary: SessionSummary) => void
 }
 
@@ -59,6 +60,7 @@ export function StudySession({
   session,
   cardsById,
   onReview,
+  onAskAboutCard,
   onFinish,
 }: StudySessionProps) {
   const [index, setIndex] = useState(0)
@@ -313,6 +315,13 @@ export function StudySession({
                 </span>
               ))}
             </div>
+            <button
+              type="button"
+              className="button ghost compact"
+              onClick={() => onAskAboutCard(card)}
+            >
+              Ask about this card
+            </button>
 
             {card.type === 'multiple' ? (
               <>
