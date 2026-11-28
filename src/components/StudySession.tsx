@@ -303,7 +303,7 @@ export function StudySession({
                 Card {Math.min(completed.length + 1, plannedSize)} of{' '}
                 {plannedSize}
               </span>
-              <span className="muted small">Was due {formatDue(card.fsrs)}</span>
+              <span className="muted small">{formatDue(card.fsrs)}</span>
             </div>
             <h2 className="question">{card.question}</h2>
             <div className="tag-row compact">

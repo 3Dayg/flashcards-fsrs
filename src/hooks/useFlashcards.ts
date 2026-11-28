@@ -16,7 +16,12 @@ import { scheduleAfterReview } from '../lib/fsrs'
 import { createId } from '../lib/id'
 import { computeProgressStats } from '../lib/progress'
 import { seedDemoCardsIfEmpty } from '../lib/seed'
-import { buildStudyPool, collectTags, takeSessionCards } from '../lib/study'
+import {
+  buildPracticePool,
+  buildStudyPool,
+  collectTags,
+  takeSessionCards,
+} from '../lib/study'
 import type {
   Flashcard,
   PracticeSession,
@@ -56,6 +61,10 @@ export function useFlashcards() {
   }, [refresh])
 
   const tags = useMemo(() => collectTags(cards), [cards])
+  const practicePool = useMemo(
+    () => buildPracticePool(cards, selectedTags),
+    [cards, selectedTags],
+  )
   const studyPool = useMemo(
     () => buildStudyPool(cards, selectedTags),
     [cards, selectedTags],
@@ -153,6 +162,7 @@ export function useFlashcards() {
     reviews,
     tags,
     selectedTags,
+    practicePool,
     studyPool,
     progress,
     loading,
