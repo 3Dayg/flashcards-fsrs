@@ -72,12 +72,16 @@ export default function App() {
     setSession(null)
   }
 
+  const shellClass = [
+    'app-shell',
+    view === 'study' && !session ? 'study-home' : null,
+    session ? 'session-active' : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div
-      className={
-        view === 'study' && !session ? 'app-shell study-home' : 'app-shell'
-      }
-    >
+    <div className={shellClass}>
       <div className="atmosphere" aria-hidden="true" />
       <header className="topbar">
         <div className="brand-block">

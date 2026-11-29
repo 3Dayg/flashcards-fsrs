@@ -252,36 +252,30 @@ export function StudySession({
     )
   }
 
+  const cardNumber = Math.min(completed.length + 1, plannedSize)
+
   return (
     <section className="study-layout study-layout-session">
-      <aside className="panel progress-strip">
-        <div className="stat-stack strip-stats">
-          <div>
-            <p className="eyebrow">Done</p>
-            <p className="stat-value">{completed.length}</p>
-            <p className="muted small">of {plannedSize} planned</p>
-          </div>
-          <div>
-            <p className="eyebrow">Left</p>
-            <p className="stat-value">{remaining}</p>
-            <p className="muted small">in this session</p>
-          </div>
+      <header className="session-bar">
+        <div className="session-bar-progress">
+          <span className="eyebrow">
+            Card {cardNumber} of {plannedSize}
+          </span>
+          <span className="muted small">
+            {remaining} left
+          </span>
         </div>
-        <div className="progress-strip-actions">
-          <button
-            type="button"
-            className="button ghost"
-            disabled={busy}
-            onClick={endSessionEarly}
-            title="Ending early keeps only finished cards; the rest are skipped."
-          >
-            End session
-          </button>
-          <p className="muted small strip-hint">
-            Early end keeps finished cards only — no penalty for the rest.
-          </p>
-        </div>
-      </aside>
+        <button
+          type="button"
+          className="button ghost compact"
+          disabled={busy}
+          onClick={endSessionEarly}
+          title="Ending early keeps only finished cards; the rest are skipped."
+          aria-description="Ending early keeps only finished cards; the rest are skipped."
+        >
+          End session
+        </button>
+      </header>
 
       <div className="panel study-stage session-stage">
         {!card ? (
@@ -300,37 +294,87 @@ export function StudySession({
           </div>
         ) : (
           <>
-            <div className="study-meta">
-              <span className="eyebrow">
-                Card {Math.min(completed.length + 1, plannedSize)} of{' '}
-                {plannedSize}
-              </span>
-              <span className="muted small">{formatDue(card.fsrs)}</span>
-            </div>
-            <h2 className="question">{card.question}</h2>
-            <div className="tag-row compact">
-              {card.tags.map((tag) => (
-                <span key={tag} className="tag static">
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="button ghost compact"
-              onClick={() => onAskAboutCard(card)}
-            >
-              Ask about this card
-            </button>
+            <div className="session-stage-body">
+              <div className="study-meta">
+                <span className="muted small">{formatDue(card.fsrs)}</span>
+                <button
+                  type="button"
+                  className="button ghost compact"
+                  onClick={() => onAskAboutCard(card)}
+                >
+                  Ask tutor
+                </button>
+              </div>
+              <h2 className="question">{card.question}</h2>
+              {card.tags.length > 0 ? (
+                <div className="tag-row compact">
+                  {card.tags.map((tag) => (
+                    <span key={tag} className="tag static">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
 
-            {card.type === 'multiple' ? (
-              <>
-                <div className="choices" role="group" aria-label="Answer choices">
-                  {card.options.map((option) => {
-                    const multiSelect = card.correctOptionIds.length > 1
-                    const selected = selectedOptionIds.includes(option.id)
+              {card.type === 'multiple' ? (
+                <>
+                  <div
+                    className="choices"
+                    role="group"
+                    aria-label="Answer choices"
+                  >
+                    {card.options.map((option) => {
+                      const multiSelect = card.correctOptionIds.length > 1
+                      const selected = selectedOptionIds.includes(option.id)
+                      const showResult = phase === 'grade'
+                      const isCorrect = card.correctOptionIds.includes(
+                        option.id,
+                      )
+                      let className = 'choice'
+                      if (showResult && isCorrect) className += ' choice-correct'
+                      if (showResult && selected && !isCorrect) {
+                        className += ' choice-wrong'
+                      }
+                      if (selected) className += ' choice-selected'
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className={className}
+                          aria-pressed={multiSelect ? selected : undefined}
+                          disabled={phase !== 'prompt'}
+                          onClick={() => chooseOption(option.id)}
+                        >
+                          {option.text}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {card.correctOptionIds.length > 1 && phase === 'prompt' ? (
+                    <div className="open-prompt">
+                      <button
+                        type="button"
+                        className="button primary"
+                        disabled={selectedOptionIds.length === 0}
+                        onClick={checkMultipleAnswer}
+                      >
+                        Check answer
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
+              {card.type === 'trueFalse' ? (
+                <div
+                  className="choices true-false-choices"
+                  role="group"
+                  aria-label="True or false"
+                >
+                  {([true, false] as const).map((value) => {
+                    const selected = selectedBoolean === value
                     const showResult = phase === 'grade'
-                    const isCorrect = card.correctOptionIds.includes(option.id)
+                    const isCorrect = value === card.correctBoolean
                     let className = 'choice'
                     if (showResult && isCorrect) className += ' choice-correct'
                     if (showResult && selected && !isCorrect) {
@@ -339,138 +383,102 @@ export function StudySession({
                     if (selected) className += ' choice-selected'
                     return (
                       <button
-                        key={option.id}
+                        key={value ? 'true' : 'false'}
                         type="button"
                         className={className}
-                        aria-pressed={multiSelect ? selected : undefined}
                         disabled={phase !== 'prompt'}
-                        onClick={() => chooseOption(option.id)}
+                        onClick={() => chooseBoolean(value)}
                       >
-                        {option.text}
+                        {value ? 'True' : 'False'}
                       </button>
                     )
                   })}
                 </div>
-                {card.correctOptionIds.length > 1 && phase === 'prompt' ? (
-                  <div className="open-prompt">
-                    <button
-                      type="button"
-                      className="button primary"
-                      disabled={selectedOptionIds.length === 0}
-                      onClick={checkMultipleAnswer}
-                    >
-                      Check answer
-                    </button>
-                  </div>
-                ) : null}
-              </>
-            ) : null}
+              ) : null}
 
-            {card.type === 'trueFalse' ? (
-              <div
-                className="choices true-false-choices"
-                role="group"
-                aria-label="True or false"
-              >
-                {([true, false] as const).map((value) => {
-                  const selected = selectedBoolean === value
-                  const showResult = phase === 'grade'
-                  const isCorrect = value === card.correctBoolean
-                  let className = 'choice'
-                  if (showResult && isCorrect) className += ' choice-correct'
-                  if (showResult && selected && !isCorrect) {
-                    className += ' choice-wrong'
-                  }
-                  if (selected) className += ' choice-selected'
-                  return (
-                    <button
-                      key={value ? 'true' : 'false'}
-                      type="button"
-                      className={className}
-                      disabled={phase !== 'prompt'}
-                      onClick={() => chooseBoolean(value)}
-                    >
-                      {value ? 'True' : 'False'}
-                    </button>
-                  )
-                })}
-              </div>
-            ) : null}
+              {card.type === 'open' && phase === 'prompt' ? (
+                <div className="open-prompt">
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={revealOpenAnswer}
+                  >
+                    Reveal answer
+                  </button>
+                </div>
+              ) : null}
+            </div>
 
-            {card.type === 'open' && phase === 'prompt' ? (
-              <div className="open-prompt">
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={revealOpenAnswer}
-                >
-                  Reveal answer
-                </button>
-              </div>
-            ) : null}
-
-            {phase === 'grade' ? (
-              <div className="grade-panel">
-                {card.type === 'open' ? (
-                  <>
-                    <p className="answer-reveal">
-                      <strong>Answer:</strong> {card.answer}
-                    </p>
-                    {correctness === null ? (
-                      <>
-                        <p className="muted small">
-                          Compare what you recalled. Was it right or wrong?
-                        </p>
-                        <div className="grade-actions self-grade-actions">
-                          <button
-                            type="button"
-                            className="button primary"
-                            onClick={() => markOpenCorrectness('right')}
+            <div className="session-stage-actions">
+              {phase === 'grade' ? (
+                <div className="grade-panel">
+                  {card.type === 'open' ? (
+                    <>
+                      <p className="answer-reveal">
+                        <strong>Answer:</strong> {card.answer}
+                      </p>
+                      {correctness === null ? (
+                        <>
+                          <p className="muted small">
+                            Compare what you recalled. Was it right or wrong?
+                          </p>
+                          <div className="grade-actions self-grade-actions">
+                            <button
+                              type="button"
+                              className="button primary"
+                              onClick={() => markOpenCorrectness('right')}
+                            >
+                              I got it right
+                            </button>
+                            <button
+                              type="button"
+                              className="button danger"
+                              onClick={() => markOpenCorrectness('wrong')}
+                            >
+                              I got it wrong
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p
+                            className={
+                              correctness === 'right' ? 'ok' : 'error'
+                            }
                           >
-                            I got it right
-                          </button>
-                          <button
-                            type="button"
-                            className="button danger"
-                            onClick={() => markOpenCorrectness('wrong')}
-                          >
-                            I got it wrong
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <p className={correctness === 'right' ? 'ok' : 'error'}>
-                          Marked as{' '}
-                          {correctness === 'right' ? 'right' : 'wrong'}.
-                        </p>
-                        <p className="muted small">How difficult was this?</p>
-                        <DifficultyChoices
-                          busy={busy}
-                          onSelect={(difficulty) => submitRating(difficulty)}
-                        />
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <p className={correctness === 'right' ? 'ok' : 'error'}>
-                      {correctness === 'right' ? 'Correct.' : 'Not quite.'}
-                    </p>
-                    <p className="answer-reveal">
-                      <strong>Answer:</strong> {card.answer}
-                    </p>
-                    <p className="muted small">How difficult was this?</p>
-                    <DifficultyChoices
-                      busy={busy}
-                      onSelect={(difficulty) => submitRating(difficulty)}
-                    />
-                  </>
-                )}
-              </div>
-            ) : (
-              <p className="muted small">{promptHint(card)}</p>
-            )}
+                            Marked as{' '}
+                            {correctness === 'right' ? 'right' : 'wrong'}.
+                          </p>
+                          <p className="muted small">How difficult was this?</p>
+                          <DifficultyChoices
+                            busy={busy}
+                            onSelect={(difficulty) =>
+                              submitRating(difficulty)
+                            }
+                          />
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p className={correctness === 'right' ? 'ok' : 'error'}>
+                        {correctness === 'right' ? 'Correct.' : 'Not quite.'}
+                      </p>
+                      <p className="answer-reveal">
+                        <strong>Answer:</strong> {card.answer}
+                      </p>
+                      <p className="muted small">How difficult was this?</p>
+                      <DifficultyChoices
+                        busy={busy}
+                        onSelect={(difficulty) => submitRating(difficulty)}
+                      />
+                    </>
+                  )}
+                </div>
+              ) : (
+                <p className="muted small">{promptHint(card)}</p>
+              )}
+            </div>
           </>
         )}
       </div>
