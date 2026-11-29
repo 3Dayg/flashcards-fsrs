@@ -62,47 +62,45 @@ export function TutorChat({
   return (
     <div className="tutor-layer" role="presentation">
       <section
-        className="panel tutor-panel"
+        className="tutor-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="tutor-title"
       >
-        <div className="tutor-key-heading">
-          <div>
-            <p className="eyebrow">Tutor</p>
-            <h2 id="tutor-title">Ask Gemini</h2>
-          </div>
-          <div className="tutor-heading-actions">
-            <button
-              type="button"
-              className="button ghost compact"
-              onClick={onOpenKeySettings}
-            >
-              Tutor key
-            </button>
-            <button type="button" className="button ghost compact" onClick={onClose}>
-              Close
-            </button>
-          </div>
+        <div className="sheet-grab" aria-hidden="true" />
+        <div className="page-nav">
+          <button type="button" className="page-link" onClick={onClose}>
+            Close
+          </button>
+          <h2 id="tutor-title" className="page-title">
+            Tutor
+          </h2>
+          <button
+            type="button"
+            className="page-link"
+            onClick={onOpenKeySettings}
+          >
+            Key
+          </button>
         </div>
-        <p className="muted small">
-          {card
-            ? `Using this card: ${card.question}`
-            : 'No card attached. Ask a general question.'}
+        <p className="muted small sheet-context">
+          {card ? 'This card' : 'General question'}
         </p>
         {!hasKey ? (
           <div className="tutor-key-prompt">
-            <p>Add a Gemini key before asking. Open Tutor key in the footer.</p>
-            <button type="button" className="button primary" onClick={onOpenKeySettings}>
-              Add a Gemini key
+            <p>Add a Gemini key before asking.</p>
+            <button
+              type="button"
+              className="button primary"
+              onClick={onOpenKeySettings}
+            >
+              Open settings
             </button>
           </div>
         ) : null}
         <div className="tutor-log" aria-live="polite">
           {messages.length === 0 ? (
-            <p className="muted small">
-              Ask about a concept. Replies stay in this page until you reload.
-            </p>
+            <p className="muted small">Ask about a concept.</p>
           ) : (
             messages.map((message, index) => (
               <p
@@ -123,8 +121,7 @@ export function TutorChat({
         <form className="tutor-compose" onSubmit={(event) => void send(event)}>
           <label className="field">
             <span className="visually-hidden">Message</span>
-            <textarea
-              rows={3}
+            <input
               value={draft}
               disabled={!hasKey || busy}
               onChange={(event) => setDraft(event.target.value)}
@@ -133,7 +130,7 @@ export function TutorChat({
           </label>
           <button
             type="submit"
-            className="button primary"
+            className="text-button"
             disabled={!hasKey || busy || !draft.trim()}
           >
             Send

@@ -1,16 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
 
-import { clearTutorKey, hasTutorKey, saveTutorKey } from '../lib/tutorKey'
+import { clearTutorKey, saveTutorKey } from '../lib/tutorKey'
 
 type TutorKeySettingsProps = {
-  onClose: () => void
+  saved: boolean
   onChange: () => void
 }
 
-export function TutorKeySettings({ onClose, onChange }: TutorKeySettingsProps) {
+export function TutorKeySettings({ saved, onChange }: TutorKeySettingsProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
-  const [saved, setSaved] = useState(() => hasTutorKey())
   const [error, setError] = useState<string | null>(null)
 
   function save(event: FormEvent) {
@@ -23,65 +22,27 @@ export function TutorKeySettings({ onClose, onChange }: TutorKeySettingsProps) {
       return
     }
     setDraft('')
-    setSaved(true)
     onChange()
   }
 
   function remove() {
     clearTutorKey()
     setDraft('')
-    setSaved(false)
     setError(null)
     onChange()
   }
 
-  function replace() {
-    setDraft('')
-    setError(null)
-    inputRef.current?.focus()
-  }
-
   return (
-    <div className="tutor-layer tutor-key-layer" role="presentation">
-      <section
-        className="panel tutor-key-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tutor-key-title"
-      >
-        <div className="tutor-key-heading">
-          <div>
-            <p className="eyebrow">Settings</p>
-            <h2 id="tutor-key-title">Tutor key</h2>
-          </div>
-          <button type="button" className="button ghost compact" onClick={onClose}>
-            Close
-          </button>
+    <div className="settings-block">
+      <div className="group">
+        <div className="row">
+          <span className="k">Tutor key</span>
+          <span className={saved ? 'v ok' : 'v'}>
+            {saved ? 'Saved' : 'None'}
+          </span>
         </div>
-        <p className={saved ? 'ok' : 'muted'}>
-          {saved ? 'Key saved on this device' : 'No key yet'}
-        </p>
-        <ol className="tutor-steps">
-          <li>
-            Open{' '}
-            <a
-              href="https://aistudio.google.com/apikey"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Google AI Studio API keys
-            </a>{' '}
-            and sign in. No credit card.
-          </li>
-          <li>Accept the terms if asked. Skip Set up billing so the key stays free.</li>
-          <li>Copy the key, paste it here, and save. The field clears after save.</li>
-        </ol>
-        <p className="muted small">
-          Free-tier prompts may be used by Google to improve its products. The key
-          stays in this browser only and is left out of deck backups.
-        </p>
         <form className="tutor-key-form" onSubmit={save}>
-          <label className="field">
+          <label className="field inset">
             <span>{saved ? 'Replace key' : 'Gemini API key'}</span>
             <input
               ref={inputRef}
@@ -94,18 +55,14 @@ export function TutorKeySettings({ onClose, onChange }: TutorKeySettingsProps) {
               placeholder={saved ? 'Paste a new key to replace it' : 'Paste your key'}
             />
           </label>
-          {error ? <p className="error">{error}</p> : null}
-          <div className="tutor-key-actions">
-            <button type="submit" className="button primary" disabled={!draft.trim()}>
-              Save
-            </button>
+          {error ? <p className="error inset">{error}</p> : null}
+          <div className="row-actions">
             <button
-              type="button"
-              className="button ghost"
-              disabled={!saved}
-              onClick={replace}
+              type="submit"
+              className="button primary"
+              disabled={!draft.trim()}
             >
-              Replace
+              Save
             </button>
             <button
               type="button"
@@ -117,7 +74,18 @@ export function TutorKeySettings({ onClose, onChange }: TutorKeySettingsProps) {
             </button>
           </div>
         </form>
-      </section>
+      </div>
+      <p className="muted small settings-note">
+        Stored only in this browser and left out of backups.{' '}
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Get a free Gemini key
+        </a>
+        .
+      </p>
     </div>
   )
 }

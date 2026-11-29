@@ -8,6 +8,7 @@ type CardFormProps = {
   initial?: Flashcard
   onSubmit: (input: FlashcardInput) => Promise<void>
   onCancel?: () => void
+  onDelete?: () => void | Promise<void>
   submitLabel?: string
 }
 
@@ -22,6 +23,7 @@ export function CardForm({
   initial,
   onSubmit,
   onCancel,
+  onDelete,
   submitLabel = 'Save card',
 }: CardFormProps) {
   const initialOptions = useMemo(() => {
@@ -123,8 +125,23 @@ export function CardForm({
       ? 'Answer (revealed after you recall)'
       : 'Answer (shown after you choose)'
 
+  const title = initial ? 'Edit card' : 'New card'
+
   return (
-    <form className="card-form panel" onSubmit={handleSubmit}>
+    <form className="card-form" onSubmit={handleSubmit}>
+      <header className="page-nav">
+        {onCancel ? (
+          <button type="button" className="page-link" onClick={onCancel}>
+            Cancel
+          </button>
+        ) : (
+          <span className="page-link balance">Cancel</span>
+        )}
+        <h2 className="page-title">{title}</h2>
+        <button type="submit" className="page-link" disabled={busy}>
+          {busy ? 'Saving…' : submitLabel}
+        </button>
+      </header>
       <fieldset className="field type-picker">
         <legend>Card type</legend>
         <div className="type-options" role="radiogroup" aria-label="Card type">
@@ -172,9 +189,7 @@ export function CardForm({
       {type === 'multiple' ? (
         <fieldset className="field">
           <legend>Multiple-choice options</legend>
-          <p className="muted small">
-            Enter up to four options and mark every correct one.
-          </p>
+          <p className="muted small">Mark every correct option.</p>
           <div className="option-editor">
             {options.map((option, index) => (
               <label key={index} className="option-row">
@@ -199,7 +214,7 @@ export function CardForm({
       {type === 'trueFalse' ? (
         <fieldset className="field">
           <legend>Correct answer</legend>
-          <p className="muted small">Mark whether the statement is true or false.</p>
+          <p className="muted small">Mark the correct value.</p>
           <div className="type-options" role="radiogroup" aria-label="Correct answer">
             <label className="type-option">
               <input
@@ -231,21 +246,22 @@ export function CardForm({
           onChange={(event) => setTagsText(event.target.value)}
           placeholder="biology, chapter-3, exam"
         />
-        <span className="muted small">Comma-separated topics</span>
+        <span className="muted small">Comma-separated</span>
       </label>
 
       {error ? <p className="error">{error}</p> : null}
 
-      <div className="form-actions">
-        {onCancel ? (
-          <button type="button" className="button ghost" onClick={onCancel}>
-            Cancel
-          </button>
-        ) : null}
-        <button type="submit" className="button primary" disabled={busy}>
-          {busy ? 'Saving…' : submitLabel}
+      {onDelete ? (
+        <button
+          type="button"
+          className="button danger cta"
+          onClick={() => {
+            void onDelete()
+          }}
+        >
+          Delete
         </button>
-      </div>
+      ) : null}
     </form>
   )
 }
