@@ -201,6 +201,30 @@ describe('session immersion layout', () => {
     expect(barPadY).toBeLessThanOrEqual(8)
     expect(barPadY).toBeLessThan(panelPadY)
   })
+
+  it('keeps the card stage scrollable without shrinking choices under the grade panel', () => {
+    const stage = document.querySelector<HTMLElement>('.session-stage')
+    const body = document.querySelector<HTMLElement>('.session-stage-body')
+    const actions = document.querySelector<HTMLElement>('.session-stage-actions')
+    const main = document.querySelector<HTMLElement>('.app-shell.session-active .main')
+
+    expect(stage).not.toBeNull()
+    expect(body).not.toBeNull()
+    expect(actions).not.toBeNull()
+    expect(main).not.toBeNull()
+
+    const stageStyle = getComputedStyle(stage!)
+    const bodyStyle = getComputedStyle(body!)
+    const actionsStyle = getComputedStyle(actions!)
+    const mainStyle = getComputedStyle(main!)
+
+    // Shell stays locked; the card is the scroll container.
+    expect(mainStyle.overflow).toBe('hidden')
+    expect(stageStyle.overflowY).toBe('auto')
+    expect(bodyStyle.flexShrink).toBe('0')
+    expect(actionsStyle.flexShrink).toBe('0')
+    expect(Number.parseFloat(actionsStyle.marginTop) || 0).toBe(0)
+  })
 })
 
 describe('design token wiring', () => {

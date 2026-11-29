@@ -216,13 +216,24 @@ p {
 
 .nav-link {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   border: 0;
   border-radius: 999px;
   min-height: var(--touch-min);
+  min-width: var(--touch-min);
   padding: var(--space-2) var(--space-3);
   background: transparent;
   color: var(--muted);
   font-weight: 600;
+}
+
+.nav-link svg {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .nav-link.active {
@@ -488,8 +499,10 @@ p {
 .study-layout-session .session-stage {
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: none;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -501,17 +514,16 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
 }
 
 .session-stage-actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-top: auto;
   flex: 0 0 auto;
   padding-top: var(--space-2);
+  background: var(--panel);
 }
 
 .session-summary {

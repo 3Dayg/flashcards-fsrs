@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { CardForm } from './components/CardForm'
 import { CardList } from './components/CardList'
@@ -16,6 +16,24 @@ import type {
   PracticeSession,
   SessionPreset,
 } from './types'
+
+function NavIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
 
 export default function App() {
   const {
@@ -92,46 +110,49 @@ export default function App() {
           <button
             type="button"
             className={view === 'study' ? 'nav-link active' : 'nav-link'}
+            aria-label="Study"
+            title="Study"
             onClick={() => setView('study')}
           >
-            Study
+            <NavIcon>
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </NavIcon>
           </button>
           <button
             type="button"
-            className={view === 'library' ? 'nav-link active' : 'nav-link'}
+            className={
+              view === 'library' || view === 'create' || view === 'edit'
+                ? 'nav-link active'
+                : 'nav-link'
+            }
+            aria-label="Library"
+            title="Library"
             onClick={() => {
               setEditing(null)
               leaveStudyViews()
               setView('library')
             }}
           >
-            Library
-          </button>
-          <button
-            type="button"
-            className={
-              view === 'create' || view === 'edit'
-                ? 'nav-link active'
-                : 'nav-link'
-            }
-            onClick={() => {
-              setEditing(null)
-              leaveStudyViews()
-              setView('create')
-            }}
-          >
-            New card
+            <NavIcon>
+              <rect x="3" y="4" width="7" height="16" rx="1.5" />
+              <rect x="14" y="4" width="7" height="16" rx="1.5" />
+            </NavIcon>
           </button>
           <button
             type="button"
             className={tutorOpen ? 'nav-link active' : 'nav-link'}
+            aria-label="Tutor"
+            title="Tutor"
             aria-pressed={tutorOpen}
             onClick={() => {
               setTutorCard(null)
               setTutorOpen(true)
             }}
           >
-            Tutor
+            <NavIcon>
+              <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+            </NavIcon>
           </button>
         </nav>
       </header>
