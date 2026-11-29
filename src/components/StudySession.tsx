@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { formatDue } from '../lib/fsrs'
 import { formatAccuracy } from '../lib/progress'
@@ -71,11 +71,35 @@ export function StudySession({
   const [busy, setBusy] = useState(false)
   const [completed, setCompleted] = useState<CompletedReview[]>([])
   const [endedEarly, setEndedEarly] = useState(false)
+  const stageRef = useRef<HTMLDivElement>(null)
 
   const plannedSize = session.plannedSize
   const cardId = session.cardIds[index] ?? null
   const card = cardId ? (cardsById.get(cardId) ?? null) : null
   const remaining = Math.max(plannedSize - completed.length, 0)
+
+  useEffect(() => {
+    if (phase !== 'grade') return
+    const stage = stageRef.current
+    if (!stage) return
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    const scrollToGrade = () => {
+      stage.scrollTo({
+        top: stage.scrollHeight,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      })
+    }
+
+    // Wait for the grade panel to layout before scrolling.
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(scrollToGrade)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [phase, correctness])
 
   const summary: SessionSummary = useMemo(
     () => ({
@@ -277,7 +301,7 @@ export function StudySession({
         </button>
       </header>
 
-      <div className="panel study-stage session-stage">
+      <div ref={stageRef} className="panel study-stage session-stage">
         {!card ? (
           <div className="empty-state">
             <h2>Session interrupted</h2>
