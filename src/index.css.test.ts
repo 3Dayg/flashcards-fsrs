@@ -38,22 +38,12 @@ function mountTypeOptionFixture() {
 function mountSessionFixture() {
   document.body.innerHTML = `
     <div class="app-shell session-active">
-      <header class="topbar">
-        <div class="brand-block">
-          <p class="brand">Flashcards FSRS</p>
-        </div>
-        <nav class="nav" aria-label="Primary">
-          <button type="button" class="nav-link active">Study</button>
-        </nav>
-      </header>
       <main class="main">
         <section class="study-layout study-layout-session">
           <header class="session-bar">
-            <div class="session-bar-progress">
-              <span class="eyebrow">Card 1 of 5</span>
-              <span class="muted small">5 left</span>
-            </div>
-            <button type="button" class="button ghost compact">End session</button>
+            <button type="button" class="page-link">End</button>
+            <span class="page-title">1 of 5</span>
+            <button type="button" class="page-link">Tutor</button>
           </header>
           <div class="panel study-stage session-stage">
             <div class="session-stage-body">
@@ -65,9 +55,9 @@ function mountSessionFixture() {
           </div>
         </section>
       </main>
-      <footer class="footer muted small">
-        <p>Footer copy</p>
-      </footer>
+      <nav class="tabbar" aria-label="App">
+        <button type="button" class="tab current">Study</button>
+      </nav>
     </div>
     <button type="button" class="button primary token-probe">Probe</button>
     <div class="panel token-panel">Panel</div>
@@ -153,14 +143,11 @@ describe('session immersion layout', () => {
     document.body.innerHTML = ''
   })
 
-  it('hides topbar and footer while a session is active', () => {
-    const topbar = document.querySelector<HTMLElement>('.app-shell.session-active .topbar')
-    const footer = document.querySelector<HTMLElement>('.app-shell.session-active .footer')
+  it('hides the tab bar while a session is active', () => {
+    const tabbar = document.querySelector<HTMLElement>('.app-shell.session-active .tabbar')
 
-    expect(topbar).not.toBeNull()
-    expect(footer).not.toBeNull()
-    expect(getComputedStyle(topbar!).display).toBe('none')
-    expect(getComputedStyle(footer!).display).toBe('none')
+    expect(tabbar).not.toBeNull()
+    expect(getComputedStyle(tabbar!).display).toBe('none')
   })
 
   it('gives the session stage the flex grow so the card owns the viewport', () => {
@@ -246,7 +233,7 @@ describe('design token wiring', () => {
     expect(rootToken('--radius-lg')).toBe('18px')
     expect(rootToken('--touch-min')).toBe('44px')
     expect(rootToken('--session-bar-h')).toBe('2.75rem')
-    expect(rootToken('--teal')).toBe('#0f6b5c')
+    expect(rootToken('--teal')).toBe('#007aff')
   })
 
   it('applies token-backed padding and touch targets on shared surfaces', () => {

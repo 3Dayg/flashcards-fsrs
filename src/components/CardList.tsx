@@ -1,69 +1,45 @@
 import { formatDue } from '../lib/fsrs'
 import type { Flashcard } from '../types'
-import { CARD_TYPE_LABELS } from '../types'
 
 type CardListProps = {
   cards: Flashcard[]
   onEdit: (card: Flashcard) => void
-  onDelete: (id: string) => void
 }
 
-export function CardList({ cards, onEdit, onDelete }: CardListProps) {
+export function CardList({ cards, onEdit }: CardListProps) {
   if (cards.length === 0) {
     return (
-      <p className="muted">
-        No flashcards yet. Create one to start building your study pool.
+      <p className="muted empty-copy">
+        No flashcards yet. Use New to add one.
       </p>
     )
   }
 
   return (
-    <ul className="card-list">
-      {cards.map((card) => (
-        <li key={card.id} className="library-item">
-          <div className="library-item-main">
-            <div className="library-item-heading">
-              <h3>{card.question}</h3>
-              <span className="type-badge">{CARD_TYPE_LABELS[card.type]}</span>
-            </div>
-            <p className="muted small">{card.answer}</p>
-            <div className="tag-row compact">
-              {card.tags.length === 0 ? (
-                <span className="muted small">untagged</span>
-              ) : (
-                card.tags.map((tag) => (
-                  <span key={tag} className="tag static">
-                    {tag}
-                  </span>
-                ))
-              )}
-            </div>
-            <p className="muted small">Next review: {formatDue(card.fsrs)}</p>
-          </div>
-          <div className="library-actions">
+    <ul className="card-list group">
+      {cards.map((card) => {
+        const topic =
+          card.tags.length > 0 ? card.tags.join(', ') : 'untagged'
+        return (
+          <li key={card.id}>
             <button
               type="button"
-              className="button ghost"
+              className="row library-row"
               onClick={() => onEdit(card)}
             >
-              Edit
+              <span className="k">
+                {card.question}
+                <span className="sub">
+                  {topic} · {formatDue(card.fsrs)}
+                </span>
+              </span>
+              <span className="v" aria-hidden="true">
+                ›
+              </span>
             </button>
-            <button
-              type="button"
-              className="button danger"
-              onClick={() => {
-                if (
-                  window.confirm('Delete this flashcard? This cannot be undone.')
-                ) {
-                  onDelete(card.id)
-                }
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        </li>
-      ))}
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -67,7 +67,7 @@ export type StudyRating = {
   difficulty: Difficulty
 }
 
-export type AppView = 'study' | 'library' | 'create' | 'edit'
+export type AppView = 'study' | 'library' | 'create' | 'edit' | 'settings'
 
 export type GradeMapping = {
   grade: Grade

@@ -13,24 +13,17 @@ export function TagFilter({
   onClear,
   dueByTag,
 }: TagFilterProps) {
-  if (tags.length === 0) {
-    return (
-      <p className="muted small">
-        No tags yet. Add tags when you create a card to filter the study pool.
-      </p>
-    )
-  }
+  if (tags.length === 0) return null
 
   return (
     <div className="tag-filter">
-      <div className="tag-filter-header">
-        <span className="eyebrow">Filter by tag</span>
-        {selected.length > 0 ? (
+      {selected.length > 0 ? (
+        <div className="tag-filter-header">
           <button type="button" className="text-button" onClick={onClear}>
             Clear
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <div className="tag-row" role="group" aria-label="Tag filters">
         {tags.map((tag) => {
           const active = selected.includes(tag)

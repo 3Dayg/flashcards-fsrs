@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { formatDue } from '../lib/fsrs'
 import { formatAccuracy } from '../lib/progress'
 import {
   DIFFICULTIES,
@@ -76,7 +75,10 @@ export function StudySession({
   const plannedSize = session.plannedSize
   const cardId = session.cardIds[index] ?? null
   const card = cardId ? (cardsById.get(cardId) ?? null) : null
-  const remaining = Math.max(plannedSize - completed.length, 0)
+  const progressPct =
+    plannedSize === 0
+      ? 0
+      : Math.min(100, Math.round((completed.length / plannedSize) * 100))
 
   useEffect(() => {
     if (phase !== 'grade') return
@@ -94,7 +96,6 @@ export function StudySession({
       })
     }
 
-    // Wait for the grade panel to layout before scrolling.
     const frame = requestAnimationFrame(() => {
       requestAnimationFrame(scrollToGrade)
     })
@@ -148,10 +149,7 @@ export function StudySession({
     setBusy(true)
     try {
       await onReview(card.id, { correctness, difficulty }, session.id)
-      const nextCompleted = [
-        ...completed,
-        { cardId: card.id, correctness },
-      ]
+      const nextCompleted = [...completed, { cardId: card.id, correctness }]
       setCompleted(nextCompleted)
 
       if (nextCompleted.length >= plannedSize) {
@@ -168,7 +166,6 @@ export function StudySession({
 
   function endSessionEarly() {
     if (busy) return
-    // Only completed reviews are measured; unfinished cards are abandoned.
     finishSession(completed, true)
   }
 
@@ -191,7 +188,8 @@ export function StudySession({
 
   function checkMultipleAnswer() {
     if (!card || card.type !== 'multiple' || phase !== 'prompt') return
-    if (card.correctOptionIds.length <= 1 || selectedOptionIds.length === 0) return
+    if (card.correctOptionIds.length <= 1 || selectedOptionIds.length === 0)
+      return
     const selected = new Set(selectedOptionIds)
     const wasRight =
       selected.size === card.correctOptionIds.length &&
@@ -218,58 +216,27 @@ export function StudySession({
     setCorrectness(value)
   }
 
-  function promptHint(current: Flashcard) {
-    if (current.type === 'open') {
-      return 'Recall the answer, then reveal to check yourself.'
-    }
-    if (current.type === 'trueFalse') {
-      return 'Choose true or false to reveal the answer.'
-    }
-    if (current.correctOptionIds.length > 1) {
-      return 'Select every correct option, then check your answer.'
-    }
-    return 'Pick an option to reveal the answer.'
-  }
-
   if (phase === 'summary') {
     const accuracy =
       summary.completed === 0 ? null : summary.correct / summary.completed
     return (
-      <section className="panel study-stage session-summary">
-        <div className="empty-state">
-          <p className="eyebrow">
-            {summary.endedEarly ? 'Session ended early' : 'Session complete'}
-          </p>
-          <h2>
-            {summary.completed} of {summary.plannedSize} completed
-          </h2>
+      <section className="study-layout study-layout-session">
+        <div className="session-summary">
           <p className="muted">
+            {summary.endedEarly ? 'Ended early' : 'Session complete'}
+          </p>
+          <p className="hero-num">{formatAccuracy(accuracy)}</p>
+          <p className="hero-cap">
             {summary.completed === 0
               ? 'No cards were finished, so nothing was counted.'
-              : `${summary.correct} correct · ${formatAccuracy(accuracy)} accuracy. Only finished cards count toward your progress.`}
+              : `${summary.correct} of ${summary.completed} correct`}
           </p>
-          <div className="stat-stack summary-stats">
-            <div>
-              <p className="eyebrow">Completed</p>
-              <p className="stat-value">{summary.completed}</p>
-            </div>
-            <div>
-              <p className="eyebrow">Accuracy</p>
-              <p className="stat-value">{formatAccuracy(accuracy)}</p>
-            </div>
-            <div>
-              <p className="eyebrow">Skipped</p>
-              <p className="stat-value">
-                {Math.max(summary.plannedSize - summary.completed, 0)}
-              </p>
-            </div>
-          </div>
           <button
             type="button"
-            className="button primary"
+            className="button primary cta"
             onClick={() => onFinish(summary)}
           >
-            Back to dashboard
+            Done
           </button>
         </div>
       </section>
@@ -281,25 +248,38 @@ export function StudySession({
   return (
     <section className="study-layout study-layout-session">
       <header className="session-bar">
-        <div className="session-bar-progress">
-          <span className="eyebrow">
-            Card {cardNumber} of {plannedSize}
-          </span>
-          <span className="muted small">
-            {remaining} left
-          </span>
-        </div>
         <button
           type="button"
-          className="button ghost compact"
+          className="page-link"
           disabled={busy}
           onClick={endSessionEarly}
-          title="Ending early keeps only finished cards; the rest are skipped."
-          aria-description="Ending early keeps only finished cards; the rest are skipped."
         >
-          End session
+          End
+        </button>
+        <span className="page-title">
+          {cardNumber} of {plannedSize}
+        </span>
+        <button
+          type="button"
+          className="page-link"
+          disabled={!card || busy}
+          onClick={() => {
+            if (card) onAskAboutCard(card)
+          }}
+        >
+          Tutor
         </button>
       </header>
+      <div
+        className="session-progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressPct}
+        aria-label="Session progress"
+      >
+        <span style={{ width: `${progressPct}%` }} />
+      </div>
 
       <div ref={stageRef} className="panel study-stage session-stage">
         {!card ? (
@@ -313,32 +293,13 @@ export function StudySession({
               className="button primary"
               onClick={endSessionEarly}
             >
-              End session
+              End
             </button>
           </div>
         ) : (
           <>
             <div className="session-stage-body">
-              <div className="study-meta">
-                <span className="muted small">{formatDue(card.fsrs)}</span>
-                <button
-                  type="button"
-                  className="button ghost compact"
-                  onClick={() => onAskAboutCard(card)}
-                >
-                  Ask tutor
-                </button>
-              </div>
               <h2 className="question">{card.question}</h2>
-              {card.tags.length > 0 ? (
-                <div className="tag-row compact">
-                  {card.tags.map((tag) => (
-                    <span key={tag} className="tag static">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
 
               {card.type === 'multiple' ? (
                 <>
@@ -438,31 +399,24 @@ export function StudySession({
                 <div className="grade-panel">
                   {card.type === 'open' ? (
                     <>
-                      <p className="answer-reveal">
-                        <strong>Answer:</strong> {card.answer}
-                      </p>
+                      <p className="answer-reveal">{card.answer}</p>
                       {correctness === null ? (
-                        <>
-                          <p className="muted small">
-                            Compare what you recalled. Was it right or wrong?
-                          </p>
-                          <div className="grade-actions self-grade-actions">
-                            <button
-                              type="button"
-                              className="button primary"
-                              onClick={() => markOpenCorrectness('right')}
-                            >
-                              I got it right
-                            </button>
-                            <button
-                              type="button"
-                              className="button danger"
-                              onClick={() => markOpenCorrectness('wrong')}
-                            >
-                              I got it wrong
-                            </button>
-                          </div>
-                        </>
+                        <div className="grade-actions self-grade-actions">
+                          <button
+                            type="button"
+                            className="button primary"
+                            onClick={() => markOpenCorrectness('right')}
+                          >
+                            Right
+                          </button>
+                          <button
+                            type="button"
+                            className="button danger"
+                            onClick={() => markOpenCorrectness('wrong')}
+                          >
+                            Wrong
+                          </button>
+                        </div>
                       ) : (
                         <>
                           <p
@@ -470,15 +424,11 @@ export function StudySession({
                               correctness === 'right' ? 'ok' : 'error'
                             }
                           >
-                            Marked as{' '}
-                            {correctness === 'right' ? 'right' : 'wrong'}.
+                            {correctness === 'right' ? 'Correct.' : 'Not quite.'}
                           </p>
-                          <p className="muted small">How difficult was this?</p>
                           <DifficultyChoices
                             busy={busy}
-                            onSelect={(difficulty) =>
-                              submitRating(difficulty)
-                            }
+                            onSelect={(difficulty) => submitRating(difficulty)}
                           />
                         </>
                       )}
@@ -488,10 +438,7 @@ export function StudySession({
                       <p className={correctness === 'right' ? 'ok' : 'error'}>
                         {correctness === 'right' ? 'Correct.' : 'Not quite.'}
                       </p>
-                      <p className="answer-reveal">
-                        <strong>Answer:</strong> {card.answer}
-                      </p>
-                      <p className="muted small">How difficult was this?</p>
+                      <p className="answer-reveal">{card.answer}</p>
                       <DifficultyChoices
                         busy={busy}
                         onSelect={(difficulty) => submitRating(difficulty)}
@@ -499,9 +446,7 @@ export function StudySession({
                     </>
                   )}
                 </div>
-              ) : (
-                <p className="muted small">{promptHint(card)}</p>
-              )}
+              ) : null}
             </div>
           </>
         )}

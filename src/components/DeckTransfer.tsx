@@ -54,27 +54,25 @@ export function DeckTransfer({ cards, reviews, onImport }: DeckTransferProps) {
   }
 
   return (
-    <div className="deck-transfer">
-      <p className="muted small">
-        Download a JSON backup to email or keep offline. Import merges by id and
-        keeps scheduling state.
-      </p>
-      <div className="deck-transfer-actions">
+    <div className="settings-block">
+      <div className="group">
         <button
           type="button"
-          className="button ghost"
+          className="row"
           onClick={handleDownload}
           disabled={busy}
         >
-          Download backup
+          <span className="k">Export deck</span>
+          <span className="v">JSON</span>
         </button>
         <button
           type="button"
-          className="button ghost"
+          className="row"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
         >
-          {busy ? 'Importing…' : 'Import backup'}
+          <span className="k">{busy ? 'Importing…' : 'Import deck'}</span>
+          <span className="v">Merge by id</span>
         </button>
         <input
           ref={inputRef}
@@ -86,8 +84,8 @@ export function DeckTransfer({ cards, reviews, onImport }: DeckTransferProps) {
           }}
         />
       </div>
-      {message ? <p className="muted small">{message}</p> : null}
-      {error ? <p className="error">{error}</p> : null}
+      {message ? <p className="muted small settings-note">{message}</p> : null}
+      {error ? <p className="error settings-note">{error}</p> : null}
     </div>
   )
 }
