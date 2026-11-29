@@ -15,7 +15,6 @@ type StudyDashboardProps = {
   onToggleTag: (tag: string) => void
   onClearTags: () => void
   onStart: (preset: SessionPreset) => void
-  onOpenSettings: () => void
 }
 
 function heroCaption(
@@ -44,7 +43,6 @@ export function StudyDashboard({
   onToggleTag,
   onClearTags,
   onStart,
-  onOpenSettings,
 }: StudyDashboardProps) {
   const [preset, setPreset] = useState<SessionPreset>(SESSION_PRESETS[0])
   const canStart = availableCount > 0
@@ -57,11 +55,6 @@ export function StudyDashboard({
 
   return (
     <section className="page study-dashboard">
-      <header className="page-nav trail">
-        <button type="button" className="page-link" onClick={onOpenSettings}>
-          Settings
-        </button>
-      </header>
       <h1 className="large-title">Study</h1>
       <div className="hero">
         <p className="hero-num">{progress.dueNow}</p>

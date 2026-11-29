@@ -100,9 +100,12 @@ export default function App() {
     setView('create')
   }
 
+  function goSettings() {
+    setView('settings')
+  }
+
   const inSession = view === 'study' && Boolean(session)
-  const hideTabs =
-    inSession || view === 'create' || view === 'edit' || view === 'settings'
+  const hideTabs = inSession || view === 'create' || view === 'edit'
 
   const shellClass = [
     'app-shell',
@@ -129,7 +132,6 @@ export default function App() {
             onToggleTag={toggleTag}
             onClearTags={clearTags}
             onStart={beginSession}
-            onOpenSettings={() => setView('settings')}
           />
         ) : null}
 
@@ -211,7 +213,6 @@ export default function App() {
             tutorKeySaved={tutorKeySaved}
             onKeyChange={() => setTutorKeySaved(hasTutorKey())}
             onImport={importBackup}
-            onClose={goStudy}
           />
         ) : null}
       </main>
@@ -244,13 +245,15 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="tab"
-            onClick={goCreate}
+            className={view === 'settings' ? 'tab current' : 'tab'}
+            aria-current={view === 'settings' ? 'page' : undefined}
+            onClick={goSettings}
           >
             <TabIcon>
-              <path d="M12 5v14M5 12h14" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
             </TabIcon>
-            New
+            Settings
           </button>
         </nav>
       )}

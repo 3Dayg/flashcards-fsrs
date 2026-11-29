@@ -215,6 +215,11 @@ p {
   font-weight: 700;
 }
 
+.page > .large-title:first-child {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
 .page-caption {
   margin: 0 0 12px;
   font-size: 13px;
